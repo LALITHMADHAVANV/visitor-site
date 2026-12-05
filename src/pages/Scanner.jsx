@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import { useReactToPrint } from 'react-to-print';
@@ -17,17 +17,19 @@ export default function QRScanner() {
 
     const handlePrint = useReactToPrint({
         contentRef: badgeRef,
-        documentTitle: printVisitor ? `Visitor_Badge_${printVisitor.id}` : 'Visitor_Badge',
+        documentTitle: 'Visitor_Badge',
         pageStyle: THERMAL_80MM_PAGE_STYLE,
     });
 
     const triggerAutoPrint = (visitorToPrint) => {
         if (!visitorToPrint) return;
         setPrintVisitor({ ...visitorToPrint });
-        setTimeout(() => {
-            handlePrint();
-        }, 200);
     };
+
+    // Print only after React has committed the selected visitor's badge to the DOM.
+    useEffect(() => {
+        if (printVisitor) handlePrint();
+    }, [printVisitor, handlePrint]);
 
     const handleScan = useCallback(async (result) => {
         if (!result || !result[0]) return;
