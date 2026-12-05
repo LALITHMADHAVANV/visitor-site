@@ -62,11 +62,11 @@ export const THERMAL_58MM_PAGE_STYLE = THERMAL_80MM_PAGE_STYLE;
 // Custom hook to enhance face photo for thermal receipt printing
 // Lifts dark indoor shadows via gamma correction so the face doesn't burn into a black blob
 function useEnhancedThermalPhoto(src) {
-    const [enhancedSrc, setEnhancedSrc] = useState(src);
+    const [enhancedPhoto, setEnhancedPhoto] = useState({ source: src, value: src });
 
     useEffect(() => {
         if (!src) {
-            setEnhancedSrc(null);
+            setEnhancedPhoto({ source: src, value: null });
             return;
         }
 
@@ -115,14 +115,14 @@ function useEnhancedThermalPhoto(src) {
 
                 ctx.putImageData(imgData, 0, 0);
                 const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-                setEnhancedSrc(dataUrl);
+                setEnhancedPhoto({ source: src, value: dataUrl });
             } catch (err) {
                 console.warn('Thermal photo enhancement fallback:', err);
-                setEnhancedSrc(src);
+                setEnhancedPhoto({ source: src, value: src });
             }
         };
         img.onerror = () => {
-            if (isMounted) setEnhancedSrc(src);
+            if (isMounted) setEnhancedPhoto({ source: src, value: src });
         };
         img.src = src;
 
@@ -131,7 +131,8 @@ function useEnhancedThermalPhoto(src) {
         };
     }, [src]);
 
-    return enhancedSrc || src;
+    // Never expose the previous visitor's processed photo while the new one loads.
+    return enhancedPhoto.source === src ? (enhancedPhoto.value || src) : src;
 }
 
 const Badge = React.forwardRef(({ visitor }, ref) => {
