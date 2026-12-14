@@ -313,6 +313,7 @@ export default function Dashboard() {
         if (!scanPopup || !scanPopup.visitor) return;
         const v = scanPopup.visitor;
         setEditFormData({
+            visitorNo: v.visitorNo || v.id || '',
             name: v.name || '',
             phone: v.phone || '',
             company: v.company || '',
@@ -338,6 +339,7 @@ export default function Dashboard() {
         }
 
         const updatedFields = {
+            visitorNo: (editFormData.visitorNo || '').trim() || v.visitorNo || v.id,
             name: editFormData.name.trim(),
             phone: editFormData.phone.trim(),
             company: editFormData.company.trim(),
@@ -1173,6 +1175,16 @@ export default function Dashboard() {
                                         <span>Edit Visitor Details</span>
                                     </div>
                                     <div className="scan-edit-grid">
+                                        <div className="scan-edit-group">
+                                            <label className="scan-edit-label">Visitor No</label>
+                                            <input 
+                                                type="text" 
+                                                className="scan-edit-input" 
+                                                value={editFormData.visitorNo || ''} 
+                                                onChange={(e) => setEditFormData({ ...editFormData, visitorNo: e.target.value })}
+                                                placeholder="Visitor No / Badge ID"
+                                            />
+                                        </div>
                                         <div className="scan-edit-group">
                                             <label className="scan-edit-label">Full Name *</label>
                                             <input 
